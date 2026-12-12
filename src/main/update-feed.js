@@ -7,12 +7,10 @@
  */
 
 export const DEFAULT_ENDPOINTS = {
-  githubBase:
-    'https://github.com/pollybird/zhongyu_english_copybook_Hengshui/releases/latest/download/',
+  githubBase: 'https://github.com/pollybird/zhongyu_copybook/releases/latest/download/',
   gitcodeApiLatest:
-    'https://api.gitcode.com/api/v5/repos/pollybird/zhongyu_english_copybook_Hengshui/releases/latest',
-  gitcodeDownloadBase:
-    'https://gitcode.com/pollybird/zhongyu_english_copybook_Hengshui/releases/download/'
+    'https://api.gitcode.com/api/v5/repos/pollybird/zhongyu_copybook/releases/latest',
+  gitcodeDownloadBase: 'https://gitcode.com/pollybird/zhongyu_copybook/releases/download/'
 }
 
 export const DEFAULT_TIMEOUT_MS = 3500

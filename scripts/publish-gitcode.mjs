@@ -12,7 +12,7 @@
  * 环境变量：
  *   GITCODE_TOKEN      必填，GitCode 私人令牌
  *   GITCODE_OWNER      默认 pollybird
- *   GITCODE_REPO       默认 zhongyu_english_copybook_Hengshui
+ *   GITCODE_REPO       默认 zhongyu_copybook
  *   GITCODE_TAG        默认 package.json 的 version（本仓库 tag 不带 v 前缀）
  *   DIST_DIR           默认 dist
  *   GITCODE_NOTES_FILE 可选，创建 Release 时使用的发布说明文件（UTF-8）
@@ -32,7 +32,7 @@ if (!token) {
 }
 
 const owner = process.env.GITCODE_OWNER ?? 'pollybird'
-const repo = process.env.GITCODE_REPO ?? 'zhongyu_english_copybook_Hengshui'
+const repo = process.env.GITCODE_REPO ?? 'zhongyu_copybook'
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf-8'))
 const tag = process.env.GITCODE_TAG ?? pkg.version
 const distDir = process.env.DIST_DIR ?? join(root, 'dist')
