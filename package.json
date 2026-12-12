@@ -90,14 +90,12 @@
       {
         "ext": "zyecb",
         "name": "钟毓英语字帖工程文件",
-        "description": "钟毓英语字帖工程文件（2.x 旧格式）",
-        "icon": "resources/app_icon.ico"
+        "description": "钟毓英语字帖工程文件（2.x 旧格式）"
       },
       {
         "ext": "zyzcb",
         "name": "钟毓汉字字帖工程文件",
-        "description": "钟毓汉字字帖工程文件（2.x 旧格式）",
-        "icon": "resources/app_icon.ico"
+        "description": "钟毓汉字字帖工程文件（2.x 旧格式）"
       }
     ],
     "publish": [
