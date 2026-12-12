@@ -7,7 +7,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:;"
     />
-    <title data-i18n="appName">钟毓英语衡水体字帖生成器</title>
+    <title data-i18n="appName">钟毓字帖生成器</title>
   </head>
   <body>
     <div id="app">
@@ -21,6 +21,10 @@
         >
           ＋
         </button>
+        <div class="lang-switch" id="lang-switch">
+          <button class="lang-btn" data-lang-btn="en" data-i18n="ui.langEn">英文字帖</button>
+          <button class="lang-btn" data-lang-btn="cn" data-i18n="ui.langCn">中文字帖</button>
+        </div>
       </div>
       <div class="workspace">
         <aside class="sidebar">
@@ -56,7 +60,7 @@
             <div class="ocr-status" id="ocr-status" hidden></div>
           </section>
 
-          <section class="panel">
+          <section class="panel" data-lang="en">
             <h3 class="panel-title" data-i18n="ui.settings">调整设置</h3>
             <div class="grid2">
               <label class="field-label" for="inp-font-size" data-i18n="ui.fontSize"
@@ -82,7 +86,31 @@
             </div>
           </section>
 
-          <section class="panel">
+          <section class="panel" data-lang="cn">
+            <h3 class="panel-title" data-i18n="ui.settings">调整设置</h3>
+            <div class="grid2">
+              <label class="field-label" for="cn-font-name" data-i18n="ui.fontName">字体:</label>
+              <select class="input" id="cn-font-name"></select>
+              <label class="field-label" for="cn-font-size" data-i18n="ui.fontSize"
+                >字体大小:</label
+              >
+              <input type="number" class="input" id="cn-font-size" min="10" max="100" step="1" />
+              <label class="field-label" for="cn-offset-x" data-i18n="ui.offsetX">X轴偏移:</label>
+              <input type="number" class="input" id="cn-offset-x" min="-50" max="50" step="1" />
+              <label class="field-label" for="cn-offset-y" data-i18n="ui.offsetY">Y轴偏移:</label>
+              <input type="number" class="input" id="cn-offset-y" min="-50" max="50" step="1" />
+              <label class="field-label" for="cn-line-color" data-i18n="ui.gridColor"
+                >格子颜色:</label
+              >
+              <input type="color" class="input color-input" id="cn-line-color" />
+              <label class="field-label" for="cn-trace-color" data-i18n="ui.traceColor"
+                >描红颜色:</label
+              >
+              <input type="color" class="input color-input" id="cn-trace-color" />
+            </div>
+          </section>
+
+          <section class="panel" data-lang="en">
             <h3 class="panel-title" data-i18n="ui.fontFamily">字体</h3>
             <select class="input" id="inp-font-family">
               <!-- value 为工程文件枚举令牌（中文，勿翻译），显示文本走 i18n -->
@@ -91,7 +119,7 @@
             </select>
           </section>
 
-          <section class="panel">
+          <section class="panel" data-lang="en">
             <h3 class="panel-title" data-i18n="ui.lineType">线格类型</h3>
             <select class="input" id="inp-line-type">
               <!-- value 为工程文件枚举令牌（中文，勿翻译），显示文本走 i18n -->
@@ -100,7 +128,18 @@
             </select>
           </section>
 
-          <section class="panel">
+          <section class="panel" data-lang="cn">
+            <h3 class="panel-title" data-i18n="ui.gridType">线格类型</h3>
+            <select class="input" id="cn-grid-type">
+              <!-- value 为工程文件枚举令牌（中文，勿翻译），显示文本走 i18n -->
+              <option value="米字格" data-i18n="ui.gridMi">米字格</option>
+              <option value="田字格" data-i18n="ui.gridTian">田字格</option>
+              <option value="回宫格" data-i18n="ui.gridHui">回宫格</option>
+              <option value="作文纸" data-i18n="ui.gridZuowen">作文纸</option>
+            </select>
+          </section>
+
+          <section class="panel" data-lang="en">
             <h3 class="panel-title" data-i18n="ui.mode">生成模式</h3>
             <select class="input" id="inp-mode">
               <option value="描红" data-i18n="ui.modeTrace">描红</option>
@@ -110,17 +149,27 @@
             </select>
           </section>
 
+          <section class="panel" data-lang="cn">
+            <h3 class="panel-title" data-i18n="ui.mode">生成模式</h3>
+            <select class="input" id="cn-mode">
+              <option value="描红" data-i18n="ui.modeTrace">描红</option>
+              <option value="抄写" data-i18n="ui.modeCopy">抄写</option>
+              <option value="描红+抄写" data-i18n="ui.modeTraceCopy">描红+抄写</option>
+              <option value="纯字帖" data-i18n="ui.modePure">纯字帖</option>
+            </select>
+          </section>
+
           <section class="panel">
             <h3 class="panel-title" data-i18n="ui.titleSettings">标题设置</h3>
             <label class="field-label" for="inp-title" data-i18n="ui.titleLabel">字帖标题:</label>
             <input type="text" class="input" id="inp-title" />
-            <label class="checkbox">
+            <label class="checkbox" data-lang="en">
               <input type="checkbox" id="inp-page-number" />
               <span data-i18n="ui.showPageNumber">显示页码</span>
             </label>
           </section>
 
-          <section class="panel">
+          <section class="panel" data-lang="en">
             <h3 class="panel-title" data-i18n="ui.customHeader">自定义头部</h3>
             <div class="header-actions">
               <button class="btn btn-default btn-sm" id="btn-add-header" data-i18n="ui.addField">
@@ -135,6 +184,44 @@
               </button>
             </div>
             <ul class="header-list" id="header-list"></ul>
+          </section>
+
+          <section class="panel" data-lang="cn">
+            <h3 class="panel-title" data-i18n="ui.customHeader">自定义头部</h3>
+            <div class="header-fields">
+              <label class="field-label" for="cn-field-0" data-i18n="ui.field1">字段1:</label>
+              <input type="text" class="input header-field" id="cn-field-0" />
+              <label class="field-label" for="cn-field-1" data-i18n="ui.field2">字段2:</label>
+              <input type="text" class="input header-field" id="cn-field-1" />
+              <label class="field-label" for="cn-field-2" data-i18n="ui.field3">字段3:</label>
+              <input type="text" class="input header-field" id="cn-field-2" />
+            </div>
+          </section>
+
+          <section class="panel" data-lang="cn">
+            <h3 class="panel-title" data-i18n="ui.pageSettings">页码设置</h3>
+            <div class="grid2">
+              <label class="field-label" for="cn-page-format" data-i18n="ui.pageFormat"
+                >页码格式:</label
+              >
+              <select class="input" id="cn-page-format">
+                <option value="不显示" data-i18n="ui.pageFormatNone">不显示</option>
+                <option value="第1页" data-i18n="ui.pageFormatNum">第1页</option>
+                <option value="第一页" data-i18n="ui.pageFormatCnNum">第一页</option>
+                <option value="第1页 共x页" data-i18n="ui.pageFormatNumTotal">第1页 共x页</option>
+                <option value="第一页 共X页" data-i18n="ui.pageFormatCnNumTotal">
+                  第一页 共X页
+                </option>
+              </select>
+              <label class="field-label" for="cn-page-position" data-i18n="ui.pagePosition"
+                >页码位置:</label
+              >
+              <select class="input" id="cn-page-position">
+                <option value="底部居中" data-i18n="ui.pagePosBottomCenter">底部居中</option>
+                <option value="底部靠左" data-i18n="ui.pagePosBottomLeft">底部靠左</option>
+                <option value="底部靠右" data-i18n="ui.pagePosBottomRight">底部靠右</option>
+              </select>
+            </div>
           </section>
         </aside>
 

@@ -124,6 +124,42 @@ body {
   color: #3b82f6;
 }
 
+/* ---------------- 中英文字帖切换 ---------------- */
+.lang-switch {
+  flex: 0 0 auto;
+  display: flex;
+  align-self: center;
+  margin-left: 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.lang-btn {
+  border: none;
+  background: #fff;
+  color: #4b5563;
+  font-family: inherit;
+  font-size: 13px;
+  padding: 6px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lang-btn + .lang-btn {
+  border-left: 1px solid #e5e7eb;
+}
+
+.lang-btn.active {
+  background: #3b82f6;
+  color: #fff;
+}
+
+.lang-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 /* ---------------- 工作区 ---------------- */
 .workspace {
   flex: 1 1 auto;
@@ -229,6 +265,11 @@ select.input {
   display: flex;
   gap: 8px;
   margin-bottom: 8px;
+}
+
+.header-fields .field-label {
+  display: block;
+  margin-top: 6px;
 }
 
 .header-list {

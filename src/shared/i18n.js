@@ -4,9 +4,9 @@
  * 语言检测：主进程 app.getLocale()，zh* 用中文，其余一律英文兜底。
  * 主进程与渲染进程共用本模块（electron-vite 分别打包，纯数据/函数无副作用）。
  *
- * 注意：line_type / generate_mode 的中文值（'四线三格'、'描红'……）是
- * .zyecb 工程文件的枚举令牌，不可翻译，界面 option 只翻译显示文本；
- * title / custom_headers 属于用户文档内容，默认值随语言走（见 defaultDoc）。
+ * 注意：line_type / generate_mode / grid_type / mode 等中文值是
+ * .zycb 工程文件的枚举令牌，不可翻译，界面 option 只翻译显示文本；
+ * title / custom_headers / fields 属于用户文档内容，默认值随界面语言走（见 defaultDoc）。
  */
 
 import { APP_VERSION } from './version.js'
@@ -17,7 +17,7 @@ export function isZhLocale(locale) {
 
 const messages = {
   zh: {
-    appName: '钟毓英语衡水体字帖生成器',
+    appName: '钟毓字帖生成器',
 
     menu: {
       file: '文件',
@@ -48,7 +48,8 @@ const messages = {
       pdfTitle: '导出PDF',
       projectFilter: '字帖工程文件',
       pdfFilter: 'PDF文件',
-      defaultPdfName: '英文字帖'
+      defaultPdfName: '字帖',
+      defaultProjectName: '未命名'
     },
 
     preview: {
@@ -72,8 +73,11 @@ const messages = {
     ui: {
       untitled: '未命名',
       newTabTip: '新建工程 (Ctrl+N)',
+      langEn: '英文字帖',
+      langCn: '中文字帖',
       inputContent: '输入内容',
       textPlaceholder: '请输入要生成字帖的英文内容...',
+      textPlaceholderCn: '请输入要生成字帖的汉字...',
       ocrBtn: '截图识别',
       ocrBtnTip: '截取屏幕区域并识别其中的文字',
       ocrLangTip: 'OCR 识别语言',
@@ -86,24 +90,46 @@ const messages = {
       offsetX: 'X轴偏移:',
       offsetY: 'Y轴偏移:',
       lineColor: '横线颜色:',
+      gridColor: '格子颜色:',
       traceColor: '描红颜色:',
       fontFamily: '字体',
+      fontName: '字体:',
       fontFountainPen: '衡水钢笔体',
       fontGelPen: '衡水中性笔体',
       lineType: '线格类型',
       lineFour: '四线三格',
       lineSingle: '单横线',
+      gridType: '线格类型',
+      gridMi: '米字格',
+      gridTian: '田字格',
+      gridHui: '回宫格',
+      gridZuowen: '作文纸',
       mode: '生成模式',
       modeTrace: '描红',
       modeCopy: '抄写',
       modeTraceCopy: '描红+抄写',
       modeCopybook: '字帖',
+      modePure: '纯字帖',
       titleSettings: '标题设置',
       titleLabel: '字帖标题:',
       showPageNumber: '显示页码',
       customHeader: '自定义头部',
       addField: '添加字段',
       removeField: '删除字段',
+      field1: '字段1:',
+      field2: '字段2:',
+      field3: '字段3:',
+      pageSettings: '页码设置',
+      pageFormat: '页码格式:',
+      pageFormatNone: '不显示',
+      pageFormatNum: '第1页',
+      pageFormatCnNum: '第一页',
+      pageFormatNumTotal: '第1页 共x页',
+      pageFormatCnNumTotal: '第一页 共X页',
+      pagePosition: '页码位置:',
+      pagePosBottomCenter: '底部居中',
+      pagePosBottomLeft: '底部靠左',
+      pagePosBottomRight: '底部靠右',
       preview: '预览效果',
       prevTip: '上一页 (PageUp)',
       nextTip: '下一页 (PageDown)',
@@ -178,15 +204,15 @@ const messages = {
       invalidImage: '无效的图像数据'
     },
 
-    help: `英文字帖生成器帮助
+    help: `钟毓字帖生成器帮助
 
-1. 在左侧文本框中输入要生成字帖的英文内容
-2. 设置字体大小、字间距、位置偏移等参数
-3. 选择字体（衡水钢笔体 / 衡水中性笔体）
-4. 选择线格类型（四线三格或单横线）
-5. 选择生成模式（描红、抄写、描红+抄写、字帖）
-6. 点击保存工程可以保存当前设置
-7. 点击加载工程可以加载之前保存的设置
+1. 主界面右上角可一键切换「英文字帖 / 中文字帖」，两种字帖的参数各自独立保留
+2. 在左侧文本框中输入要生成字帖的内容
+3. 英文字帖：选择内置字体（衡水钢笔体 / 衡水中性笔体）、线格类型（四线三格 / 单横线）
+4. 中文字帖：选择系统字体、线格类型（米字格 / 田字格 / 回宫格 / 作文纸）
+5. 设置字体大小、位置偏移、颜色等参数
+6. 点击保存工程可以保存当前设置（.zycb）
+7. 点击加载工程可以打开 .zycb 工程，也能打开旧版的 .zyecb / .zyzcb 工程
 8. 点击导出PDF可以将字帖导出为PDF文件
 
 快捷键：
@@ -198,16 +224,16 @@ const messages = {
   Ctrl+F        导出PDF
   PageUp/PageDown 预览翻页`,
 
-    about: `钟毓英语衡水体字帖生成器（Electron 版）
+    about: `钟毓字帖生成器（Electron 版）
 
 版本：{version}
 作者：泰州姜堰钟毓信息技术有限公司
 官网：https://www.tzzhy.cn/
-功能：生成英文字帖，支持多种模式和线格类型`
+功能：生成中文 / 英文字帖，支持多种字体、格子类型和生成模式`
   },
 
   en: {
-    appName: 'Zhongyu English Hengshui Copybook Generator',
+    appName: 'Zhongyu Copybook Generator',
 
     menu: {
       file: 'File',
@@ -238,7 +264,8 @@ const messages = {
       pdfTitle: 'Export PDF',
       projectFilter: 'Copybook Project',
       pdfFilter: 'PDF File',
-      defaultPdfName: 'English Copybook'
+      defaultPdfName: 'Copybook',
+      defaultProjectName: 'Untitled'
     },
 
     preview: {
@@ -262,8 +289,11 @@ const messages = {
     ui: {
       untitled: 'Untitled',
       newTabTip: 'New project (Ctrl+N)',
+      langEn: 'English',
+      langCn: 'Chinese',
       inputContent: 'Input Content',
       textPlaceholder: 'Enter the English text to generate a copybook...',
+      textPlaceholderCn: 'Enter the Chinese text to generate a copybook...',
       ocrBtn: 'Screen OCR',
       ocrBtnTip: 'Capture a screen area and recognize text in it',
       ocrLangTip: 'OCR language',
@@ -276,24 +306,46 @@ const messages = {
       offsetX: 'X offset:',
       offsetY: 'Y offset:',
       lineColor: 'Grid color:',
+      gridColor: 'Grid color:',
       traceColor: 'Tracing color:',
       fontFamily: 'Font',
+      fontName: 'Font:',
       fontFountainPen: 'Hengshui Fountain Pen',
       fontGelPen: 'Hengshui Gel Pen',
       lineType: 'Line Style',
       lineFour: 'Four-line Grid',
       lineSingle: 'Single Line',
+      gridType: 'Grid Style',
+      gridMi: 'Mi Grid',
+      gridTian: 'Tian Grid',
+      gridHui: 'Hui Gong Grid',
+      gridZuowen: 'Essay Paper',
       mode: 'Mode',
       modeTrace: 'Trace',
       modeCopy: 'Copy',
       modeTraceCopy: 'Trace + Copy',
       modeCopybook: 'Copybook',
+      modePure: 'Blank Copybook',
       titleSettings: 'Title Settings',
       titleLabel: 'Copybook title:',
       showPageNumber: 'Show page numbers',
       customHeader: 'Custom Header Fields',
       addField: 'Add field',
       removeField: 'Remove field',
+      field1: 'Field 1:',
+      field2: 'Field 2:',
+      field3: 'Field 3:',
+      pageSettings: 'Page Number Settings',
+      pageFormat: 'Page format:',
+      pageFormatNone: 'Hidden',
+      pageFormatNum: 'Page 1',
+      pageFormatCnNum: 'Page One',
+      pageFormatNumTotal: 'Page 1 of N',
+      pageFormatCnNumTotal: 'Page One of N',
+      pagePosition: 'Position:',
+      pagePosBottomCenter: 'Bottom center',
+      pagePosBottomLeft: 'Bottom left',
+      pagePosBottomRight: 'Bottom right',
       preview: 'Preview',
       prevTip: 'Previous page (PageUp)',
       nextTip: 'Next page (PageDown)',
@@ -371,15 +423,15 @@ const messages = {
       invalidImage: 'Invalid image data'
     },
 
-    help: `English Copybook Generator Help
+    help: `Zhongyu Copybook Generator Help
 
-1. Enter the English text for the copybook in the text box on the left
-2. Adjust font size, letter spacing and position offsets
-3. Choose a font (Hengshui Fountain Pen / Hengshui Gel Pen)
-4. Choose a line style (four-line grid or single line)
-5. Choose a generation mode (Trace, Copy, Trace + Copy, Copybook)
-6. Use Save to store the current project
-7. Use Open to load a previously saved project
+1. Switch between English and Chinese copybooks at the top right; each type keeps its own settings
+2. Enter the text for the copybook in the text box on the left
+3. English: choose a built-in font (Hengshui Fountain Pen / Hengshui Gel Pen) and line style (four-line grid or single line)
+4. Chinese: choose a system font and grid style (Mi / Tian / Hui Gong grid, essay paper)
+5. Adjust font size, position offsets and colors
+6. Use Save to store the current project (.zycb)
+7. Use Open to load a .zycb project, or an older .zyecb / .zyzcb project
 8. Use Export PDF to save the copybook as a PDF file
 
 Shortcuts:
@@ -391,22 +443,29 @@ Shortcuts:
   Ctrl+F          Export PDF
   PageUp/PageDown Preview paging`,
 
-    about: `Zhongyu English Hengshui Copybook Generator (Electron Edition)
+    about: `Zhongyu Copybook Generator (Electron Edition)
 
 Version: {version}
 Author: Taizhou Jiangyan Zhongyu Information Technology Co., Ltd.
 Website: https://www.tzzhy.cn/
-Features: Generate English copybooks with multiple modes and line styles`
+Features: Generate Chinese / English copybooks with multiple fonts, grids and modes`
   }
 }
 
 /**
- * 新工程的文档默认内容（用户可见、会被画到字帖上，随语言走）
- * 注意：line_type / generate_mode 不在这里，始终使用 zyecb-format.js 中的中文枚举
+ * 新工程的文档默认内容（用户可见、会被画到字帖上，随界面语言走）
+ * 注意：line_type / generate_mode / grid_type / mode 等不在这里，
+ * 始终使用各语言格式模块中的中文枚举
  */
 const defaultDoc = {
-  zh: { title: '英文字帖', custom_headers: ['班级', '姓名', '学号'] },
-  en: { title: 'English Copybook', custom_headers: ['Class', 'Name', 'No.'] }
+  zh: {
+    en: { title: '英文字帖', custom_headers: ['班级', '姓名', '学号'] },
+    cn: { title: '汉字字帖', fields: ['班级', '姓名', '学号'] }
+  },
+  en: {
+    en: { title: 'English Copybook', custom_headers: ['Class', 'Name', 'No.'] },
+    cn: { title: 'Chinese Copybook', fields: ['Class', 'Name', 'No.'] }
+  }
 }
 
 function lookup(lang, key) {
@@ -442,7 +501,12 @@ export function getLang(locale) {
   return isZhLocale(locale) ? 'zh' : 'en'
 }
 
-export function getDefaultDoc(locale) {
+/** 两种字帖的文档默认内容：getDefaultDocs(locale) → { en: {...}, cn: {...} } */
+export function getDefaultDocs(locale) {
   const lang = isZhLocale(locale) ? 'zh' : 'en'
-  return { ...defaultDoc[lang], custom_headers: [...defaultDoc[lang].custom_headers] }
+  const docs = defaultDoc[lang]
+  return {
+    en: { ...docs.en, custom_headers: [...docs.en.custom_headers] },
+    cn: { ...docs.cn, fields: [...docs.cn.fields] }
+  }
 }

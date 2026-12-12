@@ -1,4 +1,4 @@
-import { buildPages, renderPage, fontFamilyName, PAGE_W, PAGE_H } from './engine/copybook.js'
+import { buildPages, renderPage, ensureFont, pageSize } from './engine/index.js'
 import { createT, getLang } from '../../shared/i18n.js'
 
 /**
@@ -87,17 +87,16 @@ const localeReady = window.api.getLocale().then((locale) => {
   applyStaticI18n()
 })
 
-window.api.onPrintData(async (settings) => {
+window.api.onPrintData(async (data) => {
   const token = ++renderToken
   try {
     await localeReady
     if (token !== renderToken) return
-    const family = fontFamilyName(settings)
-    await Promise.all([
-      document.fonts.load(`24px "${family}"`),
-      document.fonts.load(`bold 24px "${family}"`),
-      document.fonts.ready
-    ])
+    // 主进程转发的是 { lang, settings }，按字帖类型选择引擎
+    const lang = data && data.lang === 'cn' ? 'cn' : 'en'
+    const settings = (data && data.settings) || {}
+    await ensureFont(lang, settings)
+    await document.fonts.ready
     if (token !== renderToken) return
 
     // 大文档排版本身也耗时，先显示遮罩并让出一帧
@@ -105,7 +104,8 @@ window.api.onPrintData(async (settings) => {
     showProgress(t('preview.preparing'), 0)
     await nextFrame()
 
-    const pages = buildPages(settings)
+    const pages = buildPages(lang, settings)
+    const { width, height } = pageSize(lang)
     if (token !== renderToken) return
     pagesEl.innerHTML = ''
     totalPages = pages.length
@@ -117,11 +117,11 @@ window.api.onPrintData(async (settings) => {
       const pageDiv = document.createElement('div')
       pageDiv.className = 'pdf-page'
       const canvas = document.createElement('canvas')
-      canvas.width = PAGE_W * PRINT_DPR
-      canvas.height = PAGE_H * PRINT_DPR
+      canvas.width = width * PRINT_DPR
+      canvas.height = height * PRINT_DPR
       const ctx = canvas.getContext('2d')
       ctx.setTransform(PRINT_DPR, 0, 0, PRINT_DPR, 0, 0)
-      renderPage(ctx, pages[i], settings, i, pages.length)
+      renderPage(lang, ctx, pages[i], settings, i, pages.length)
       pageDiv.appendChild(canvas)
       pagesEl.appendChild(pageDiv)
 

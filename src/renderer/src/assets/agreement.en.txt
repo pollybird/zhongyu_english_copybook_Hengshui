@@ -1,4 +1,4 @@
-Zhongyu English Hengshui Copybook Generator
+Zhongyu Copybook Generator
 
 Copyright (c) 2026 Taizhou Jiangyan Zhongyu Information Technology Co., Ltd.
 

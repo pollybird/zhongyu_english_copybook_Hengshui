@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: '要发布的 tag（如 2.0.7），需与 package.json version 一致'
+        description: '要发布的 tag（如 3.0.0），需与 package.json version 一致'
         required: true
       gitcode:
         description: '同时上传产物到 GitCode（跨境上传很慢，建议本地执行 npm run publish:gitcode）'

@@ -80,7 +80,7 @@ function collectReleaseFiles() {
 
 function defaultNotes() {
   return [
-    `钟毓英语衡水体字帖生成器 ${tag}`,
+    `钟毓字帖生成器 ${tag}`,
     '',
     `GitHub Release：https://github.com/${owner}/${repo}/releases/tag/${tag}`,
     '',

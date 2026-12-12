@@ -1,4 +1,4 @@
-import { buildPages, renderPage, fontFamilyName, PAGE_W, PAGE_H } from './engine/copybook.js'
+import { buildPages, renderPage, ensureFont, pageSize } from './engine/index.js'
 import { createT } from '../../shared/i18n.js'
 
 // 隐藏渲染窗口无可见界面，仅同步文档标题语言
@@ -8,22 +8,21 @@ window.api.getLocale().then((locale) => {
 
 /**
  * 打印渲染窗口：
- * 接收主进程转发的工程数据 -> 按 A4 2 倍分辨率渲染所有页 -> 通知主进程（printToPDF / print）
+ * 接收主进程转发的 { lang, settings } -> 按对应引擎渲染所有页 -> 通知主进程（printToPDF / print）
  */
 
 // 打印采用 192DPI（2x），保证印刷清晰
 const PRINT_DPR = 2
 
-window.api.onPrintData(async (settings) => {
+window.api.onPrintData(async (data) => {
   try {
-    const family = fontFamilyName(settings)
-    await Promise.all([
-      document.fonts.load(`24px "${family}"`),
-      document.fonts.load(`bold 24px "${family}"`),
-      document.fonts.ready
-    ])
+    const lang = data && data.lang === 'cn' ? 'cn' : 'en'
+    const settings = (data && data.settings) || {}
+    await ensureFont(lang, settings)
+    await document.fonts.ready
 
-    const pages = buildPages(settings)
+    const pages = buildPages(lang, settings)
+    const { width, height } = pageSize(lang)
     const container = document.getElementById('pages')
     container.innerHTML = ''
 
@@ -31,11 +30,11 @@ window.api.onPrintData(async (settings) => {
       const pageDiv = document.createElement('div')
       pageDiv.className = 'pdf-page'
       const canvas = document.createElement('canvas')
-      canvas.width = PAGE_W * PRINT_DPR
-      canvas.height = PAGE_H * PRINT_DPR
+      canvas.width = width * PRINT_DPR
+      canvas.height = height * PRINT_DPR
       const ctx = canvas.getContext('2d')
       ctx.setTransform(PRINT_DPR, 0, 0, PRINT_DPR, 0, 0)
-      renderPage(ctx, pages[i], settings, i, pages.length)
+      renderPage(lang, ctx, pages[i], settings, i, pages.length)
       pageDiv.appendChild(canvas)
       container.appendChild(pageDiv)
     }

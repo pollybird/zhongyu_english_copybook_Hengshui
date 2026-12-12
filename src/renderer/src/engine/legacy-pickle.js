@@ -1,76 +1,12 @@
 /**
- * .zyecb 工程文件格式
+ * 旧版工程文件的 pickle 读写（中英两套旧格式共用）
  *
- * 原版（PyQt6）使用 Python pickle 保存一个 dict。为了与原版双向兼容：
- *  - 写入：生成 Python pickle 协议 0（纯 ASCII 操作码），原版程序可直接打开
- *  - 读取：同时支持 pickle（协议 0~4 常见操作码子集）与 JSON
+ * 原版（PyQt6）与 2.x Electron 版均使用 Python pickle 保存一个 dict：
+ *  - 写入：pickle 协议 0（纯 ASCII 操作码），仅用于测试与历史数据构造
+ *  - 读取：pickle 协议 0~4 常见操作码子集；首字节为 '{' 时按 JSON 解析
  */
 
-// 内置字体（工程文件中的枚举令牌，中文勿翻译）
-export const FONT_FOUNTAIN_PEN = '衡水钢笔体'
-export const FONT_GEL_PEN = '衡水中性笔体'
-
-export const DEFAULT_SETTINGS = Object.freeze({
-  text_content: '',
-  font_size: 18,
-  letter_spacing: 0,
-  position_x: 0,
-  position_y: 0,
-  line_type: '四线三格',
-  generate_mode: '描红',
-  // 2.0.6 起支持两种字体，旧工程缺省为钢笔体
-  font_family: FONT_FOUNTAIN_PEN,
-  custom_headers: ['班级', '姓名', '学号'],
-  title: '英文字帖',
-  show_page_number: true,
-  // 横线颜色与描红文字颜色（默认值与 2.0.4 及更早版本的固定配色一致）
-  line_color: '#c0c0c0',
-  trace_color: '#ff6464'
-})
-
-const HEX_COLOR = /^#[0-9a-f]{3}([0-9a-f]{3})?$/i
-
-export function normalizeSettings(raw = {}) {
-  const d = DEFAULT_SETTINGS
-  const headers = Array.isArray(raw.custom_headers)
-    ? raw.custom_headers.map(String).slice(0, 3)
-    : [...d.custom_headers]
-  return {
-    text_content: typeof raw.text_content === 'string' ? raw.text_content : d.text_content,
-    font_size: numOr(raw.font_size, d.font_size),
-    letter_spacing: numOr(raw.letter_spacing, d.letter_spacing),
-    position_x: numOr(raw.position_x, d.position_x),
-    position_y: numOr(raw.position_y, d.position_y),
-    line_type: raw.line_type === '单横线' ? '单横线' : d.line_type,
-    generate_mode: ['描红', '抄写', '描红+抄写', '字帖'].includes(raw.generate_mode)
-      ? raw.generate_mode
-      : d.generate_mode,
-    font_family: raw.font_family === FONT_GEL_PEN ? FONT_GEL_PEN : d.font_family,
-    custom_headers: headers,
-    title: typeof raw.title === 'string' ? raw.title : d.title,
-    // pickle 协议0 把 True/False 存成 I01/I00，读回会是整数 1/0，这里一并兼容
-    show_page_number:
-      typeof raw.show_page_number === 'boolean'
-        ? raw.show_page_number
-        : raw.show_page_number === 0 || raw.show_page_number === 1
-          ? Boolean(raw.show_page_number)
-          : d.show_page_number,
-    line_color: colorOr(raw.line_color, d.line_color),
-    trace_color: colorOr(raw.trace_color, d.trace_color)
-  }
-}
-
-/** 只接受 #rgb / #rrggbb 形式的颜色值，其余回落默认；3 位简写统一展开为 6 位，
- *  因为 <input type="color"> 只接受 7 字符的 #rrggbb，非法值会被浏览器置为 #000000 */
-function colorOr(v, fallback) {
-  if (typeof v !== 'string' || !HEX_COLOR.test(v)) return fallback
-  const hex = v.toLowerCase()
-  return hex.length === 4 ? `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}` : hex
-}
-
-function numOr(v, fallback) {
-  return typeof v === 'number' && Number.isFinite(v) ? v : fallback
-}
+const MARK = Symbol('mark')
 
 /* ----------------------- pickle 协议 0 写入 ----------------------- */
 
@@ -111,7 +47,7 @@ function asciiBytes(str) {
 }
 
 /** 序列化为 Python pickle 协议 0（Uint8Array） */
-export function serializeProject(settings) {
+export function serializePickle(settings) {
   const out = []
   const emit = (value) => {
     if (typeof value === 'string') {
@@ -146,8 +82,6 @@ export function serializeProject(settings) {
 }
 
 /* ----------------------- pickle 读取（协议 0~4 子集） ----------------------- */
-
-const MARK = Symbol('mark')
 
 class Reader {
   constructor(bytes) {
@@ -219,7 +153,8 @@ function decodeRawUnicodeEscape(bytes) {
   return s
 }
 
-function parsePickle(bytes) {
+/** 解析 pickle（协议 0~4 常见操作码子集） */
+export function parsePickle(bytes) {
   const r = new Reader(bytes)
   const stack = []
   const memo = []
@@ -352,16 +287,11 @@ function parsePickle(bytes) {
   throw new Error('pickle 解析错误：未遇到 STOP')
 }
 
-/** 读取工程文件（Uint8Array），返回规范化后的设置 */
-export function parseProject(bytes) {
+/** 把工程文件字节解析为原始对象：JSON（首字节 '{'）或 pickle */
+export function parseLegacyPayload(bytes) {
   const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)
-  let raw
   if (u8[0] === 0x7b) {
-    // JSON 格式（兼容未来或其他工具导出的文件）
-    raw = JSON.parse(new TextDecoder('utf-8').decode(u8))
-  } else {
-    raw = parsePickle(u8)
+    return JSON.parse(new TextDecoder('utf-8').decode(u8))
   }
-  if (!raw || typeof raw !== 'object') throw new Error('工程文件内容无效')
-  return normalizeSettings(raw)
+  return parsePickle(u8)
 }

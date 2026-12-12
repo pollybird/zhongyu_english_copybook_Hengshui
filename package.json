@@ -1,7 +1,7 @@
 {
   "name": "zhy-en-copybook-electron",
-  "version": "2.0.7",
-  "description": "钟毓英语衡水体字帖生成器",
+  "version": "3.0.0",
+  "description": "钟毓字帖生成器（中英文字帖）",
   "main": "out/main/index.js",
   "author": "泰州姜堰钟毓信息技术有限公司",
   "license": "Apache-2.0",
@@ -9,7 +9,7 @@
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "start": "electron-vite preview",
-    "test": "node --experimental-default-type=module --test tests/zyecb-format.test.js tests/engine.test.js tests/update-feed.test.js",
+    "test": "node --experimental-default-type=module --test tests/zyecb-format.test.js tests/engine.test.js tests/project-format.test.js tests/cn-engine.test.js tests/update-feed.test.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
@@ -31,7 +31,7 @@
   },
   "build": {
     "appId": "cn.tzzhy.englishcopybook",
-    "productName": "钟毓英语衡水体字帖生成器",
+    "productName": "钟毓字帖生成器",
     "directories": {
       "output": "dist"
     },
@@ -82,9 +82,21 @@
     },
     "fileAssociations": [
       {
+        "ext": "zycb",
+        "name": "钟毓字帖工程文件",
+        "description": "钟毓字帖生成器工程文件（中英文字帖）",
+        "icon": "resources/app_icon.ico"
+      },
+      {
         "ext": "zyecb",
         "name": "钟毓英语字帖工程文件",
-        "description": "钟毓英语衡水体字帖工程文件",
+        "description": "钟毓英语字帖工程文件（2.x 旧格式）",
+        "icon": "resources/app_icon.ico"
+      },
+      {
+        "ext": "zyzcb",
+        "name": "钟毓汉字字帖工程文件",
+        "description": "钟毓汉字字帖工程文件（2.x 旧格式）",
         "icon": "resources/app_icon.ico"
       }
     ],

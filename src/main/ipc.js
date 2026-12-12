@@ -7,6 +7,21 @@ function documentsPath() {
 }
 
 /**
+ * 工程文件扩展名：.zycb 为 3.0.0 起的中英合版格式；
+ * .zyecb / .zyzcb 为 2.0.x 的英文 / 中文旧格式，仅用于读取兼容
+ */
+export const PROJECT_EXTENSIONS = ['zycb', 'zyecb', 'zyzcb']
+
+/** 是否为可打开的工程文件路径（命令行 / 文件关联 / 单实例转发） */
+export function isProjectFile(filePath) {
+  return PROJECT_EXTENSIONS.some((ext) =>
+    String(filePath || '')
+      .toLowerCase()
+      .endsWith(`.${ext}`)
+  )
+}
+
+/**
  * 渲染进程允许读写的文件白名单。
  * 只有经过系统对话框选择、命令行打开或文件关联传入的路径才放行，
  * 避免渲染进程被 XSS 突破后任意读写磁盘。
@@ -120,7 +135,7 @@ export function registerIpc(getMainWindow, resolveIcon, t) {
     const win = getMainWindow()
     const { canceled, filePaths } = await dialog.showOpenDialog(win, {
       title: t('dlg.openTitle'),
-      filters: [{ name: t('dlg.projectFilter'), extensions: ['zyecb'] }],
+      filters: [{ name: t('dlg.projectFilter'), extensions: PROJECT_EXTENSIONS }],
       properties: ['openFile']
     })
     if (canceled || filePaths.length === 0) return null
@@ -132,11 +147,11 @@ export function registerIpc(getMainWindow, resolveIcon, t) {
     const win = getMainWindow()
     const { canceled, filePath } = await dialog.showSaveDialog(win, {
       title: t('dlg.saveTitle'),
-      defaultPath: defaultPath || join(documentsPath(), 'Untitled.zyecb'),
-      filters: [{ name: t('dlg.projectFilter'), extensions: ['zyecb'] }]
+      defaultPath: defaultPath || join(documentsPath(), `${t('dlg.defaultProjectName')}.zycb`),
+      filters: [{ name: t('dlg.projectFilter'), extensions: ['zycb'] }]
     })
     if (canceled || !filePath) return null
-    const finalPath = filePath.toLowerCase().endsWith('.zyecb') ? filePath : filePath + '.zyecb'
+    const finalPath = filePath.toLowerCase().endsWith('.zycb') ? filePath : filePath + '.zycb'
     allowPath(finalPath)
     return finalPath
   })
@@ -255,7 +270,7 @@ export function registerIpc(getMainWindow, resolveIcon, t) {
 export const pendingOpenFiles = []
 
 export function queueOpenFile(filePath) {
-  if (filePath && filePath.toLowerCase().endsWith('.zyecb')) {
+  if (isProjectFile(filePath)) {
     allowPath(filePath)
     pendingOpenFiles.push(filePath)
   }

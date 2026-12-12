@@ -1,6 +1,6 @@
 import { app, BrowserWindow, Menu, shell, ipcMain, dialog } from 'electron'
 import { join } from 'path'
-import { registerIpc, queueOpenFile, allowPath } from './ipc'
+import { registerIpc, queueOpenFile, allowPath, isProjectFile } from './ipc'
 import { registerOcr } from './ocr'
 import { initAutoUpdater, checkForUpdates } from './updater'
 import { createT, isZhLocale } from '../shared/i18n.js'
@@ -57,13 +57,13 @@ async function confirmForceClose(win) {
   return response === 0
 }
 
-// 单实例：第二个实例通过系统文件关联打开 .zyecb 时转发到已有窗口
+// 单实例：第二个实例通过系统文件关联打开工程文件时转发到已有窗口
 const gotLock = app.requestSingleInstanceLock()
 if (!gotLock) {
   app.quit()
 } else {
   app.on('second-instance', (_event, argv) => {
-    const file = argv.find((a) => a.toLowerCase().endsWith('.zyecb'))
+    const file = argv.find((a) => isProjectFile(a))
     if (file && mainWindow) {
       if (mainWindow.isMinimized()) mainWindow.restore()
       mainWindow.focus()
@@ -81,7 +81,7 @@ if (!gotLock) {
     ipcMain.handle('app:get-locale', () => app.getLocale())
 
     // 启动参数中携带的工程文件
-    const launchFile = process.argv.find((a) => a.toLowerCase().endsWith('.zyecb'))
+    const launchFile = process.argv.find((a) => isProjectFile(a))
     if (launchFile) queueOpenFile(launchFile)
 
     createWindow()

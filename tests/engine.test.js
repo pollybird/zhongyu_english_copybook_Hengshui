@@ -12,8 +12,8 @@ globalThis.document = {
 }
 
 const { tokenize, buildPages, fontFamilyName } =
-  await import('../src/renderer/src/engine/copybook.js')
-const { DEFAULT_SETTINGS } = await import('../src/renderer/src/engine/zyecb-format.js')
+  await import('../src/renderer/src/engine/en/copybook.js')
+const { DEFAULT_SETTINGS } = await import('../src/renderer/src/engine/en/zyecb-format.js')
 
 function tokensOf(pages) {
   return pages.flatMap((rows) => rows.flatMap((row) => row.tokens.map((tk) => tk.text)))

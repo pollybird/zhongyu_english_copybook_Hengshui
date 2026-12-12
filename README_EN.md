@@ -1,25 +1,27 @@
-# Zhongyu English Hengshui Copybook Generator (Electron Edition)
+# Zhongyu Copybook Generator (Electron Edition)
 
 [中文](README.md) | **English**
 
-A desktop application that generates English copybooks in the Hengshui handwriting style. Enter English text, pick a line style and a generation mode, preview in real time, then print directly or export to PDF.
+A desktop application that generates English (Hengshui handwriting) and Chinese copybooks. Enter text, pick a font, grid and generation mode, preview in real time, then print directly or export to PDF.
 
-Current version: **2.0.7** (rewritten from PyQt6 to Electron since 2.0.0, see [UPGRADE.md](UPGRADE.md))
+Current version: **3.0.0** (rewritten from PyQt6 to Electron since 2.0.0, see [UPGRADE.md](UPGRADE.md); English and Chinese copybooks merged into one app since 3.0.0)
 
 Copyright (c) 2026 Taizhou Jiangyan Zhongyu Information Technology Co., Ltd. · Website: https://www.tzzhy.cn/
 
 ## Features
 
-- **Four generation modes**: Trace, Copy, Trace + Copy, Copybook
-- **Two line styles**: Four-line Grid, Single Line
+- **One-click English / Chinese switching** (new in 3.0.0): switch between English and Chinese copybooks at the top right; both keep their own settings within the same tab
+- **Chinese copybooks** (new in 3.0.0): merged from the former Chinese copybook generator — Mi / Tian / Hui Gong grids and essay paper, system font picker, blank practice rows in copy modes, configurable page-number format and position
+- **Four generation modes**: Trace, Copy, Trace + Copy, Copybook (Blank Copybook for Chinese)
+- **Two line styles**: Four-line Grid, Single Line (English)
 - **Two selectable fonts** (new in 2.0.6): Hengshui Fountain Pen and Hengshui Gel Pen, switched from the sidebar and saved with the project
-- **Real-time preview**: Canvas-rendered 800×1131 pages, PageUp/PageDown paging
+- **Real-time preview**: Canvas-rendered A4 pages, PageUp/PageDown paging
 - **Screen OCR** (new in 2.0.0): select any screen area and automatically fill the input box with the recognized text; supports English / Simplified Chinese / English + Chinese
 - **Multiple tabs**: edit several projects at once, with a prompt when closing unsaved tabs
 - **Custom header fields**: up to 3 (e.g. Class, Name, No.), with title and page-number support
-- **Project files**: `.zyecb` format, bidirectionally compatible with the original PyQt6 v1.1.1, with file association registered (double-click to open)
+- **Project files**: `.zycb` since 3.0.0; older `.zyecb` (English) and `.zyzcb` (Chinese) projects still open, while saving always writes `.zycb` (older versions cannot open the new format)
 - **Print & Print Preview** (new in 2.0.2): no need to export a PDF first — **Ctrl+P** opens the system print dialog directly; the preview window lets you check each page, zoom, and follow page numbers while scrolling
-- **Automatic Chinese/English UI** (new in 2.0.3): follows the system language — Chinese UI on Chinese systems, English as the fallback for everything else; the `.zyecb` project file format is unaffected
+- **Automatic Chinese/English UI** (new in 2.0.3): follows the system language — Chinese UI on Chinese systems, English as the fallback for everything else
 - **Automatic update checks** (new in 2.0.7): silently checks for updates 5 seconds after launch, and can be triggered manually from **Help → Check for Updates**; Simplified Chinese systems download from GitCode, English and other languages download from GitHub, with automatic fallback to the other source
 - **Custom grid and tracing colors** (new in 2.0.5): pick the grid-line color and the tracing text color with a color picker; both are saved with the project
 - **PDF export**: multi-page A4 with high-resolution tracing/grid rendering; printing and exporting share the same A4 rendering pipeline for identical output
@@ -86,11 +88,11 @@ Platform limitations:
 ### Release process
 
 1. Bump `version` in `package.json`, commit and push
-2. Create a tag matching the version (e.g. `2.0.7`, **without** a `v` prefix) and push it:
+2. Create a tag matching the version (e.g. `3.0.0`, **without** a `v` prefix) and push it:
 
    ```bash
-   git tag 2.0.7
-   git push origin 2.0.7
+   git tag 3.0.0
+   git push origin 3.0.0
    ```
 
 3. GitHub Actions ([`.github/workflows/release.yml`](.github/workflows/release.yml)) builds on all three platforms:
@@ -113,12 +115,13 @@ Auto-update requires the filenames in `latest.yml` / `latest-linux.yml` to match
 
 ## Usage
 
-1. Enter the English text for the copybook in the **Input Content** box on the left, or click **Screen OCR** to capture text from the screen automatically
-2. Adjust font size, letter spacing, and position offsets
-3. Choose a line style (Four-line Grid / Single Line) and a generation mode (Trace / Copy / Trace + Copy / Copybook)
-4. Optionally add custom header fields (Class, Name, etc.)
-5. Save / load `.zyecb` project files
-6. Click **Export PDF** to generate the copybook file, or use **File menu → Print / Print Preview** to print directly
+1. Choose **English** or **Chinese** at the top right (each type keeps its own settings)
+2. Enter the text in the **Input Content** box on the left, or click **Screen OCR** to capture text from the screen automatically
+3. English: pick a font (Hengshui Fountain Pen / Hengshui Gel Pen), font size, letter spacing and offsets, then choose a line style and a generation mode
+4. Chinese: pick a system font, font size and offsets, then choose a grid (Mi / Tian / Hui Gong / essay paper) and a generation mode; page-number format and position are configurable
+5. Optionally add custom header fields (Class, Name, etc.)
+6. Save / load `.zycb` project files (older `.zyecb` / `.zyzcb` projects also open)
+7. Click **Export PDF** to generate the copybook file, or use **File menu → Print / Print Preview** to print directly
 
 ### Print & Print Preview
 
@@ -154,7 +157,7 @@ Auto-update requires the filenames in `latest.yml` / `latest-linux.yml` to match
 │   ├── preload/           # Preload scripts (contextIsolation safe bridge)
 │   └── renderer/          # Renderer process (index.html main UI, print.html print rendering, preview.html print preview, sel.html screen selection)
 │       └── src/
-│           ├── engine/    # copybook.js layout engine, zyecb-format.js project file I/O
+│           ├── engine/    # index.js dispatcher + en/ English engine + cn/ Chinese engine + project-format.js
 │           └── assets/    # Self-made Hengshui Fountain Pen and Gel Pen fonts (woff2/woff), agreement texts
 ├── resources/             # Icons, copyright text, OCR language data (ocr-data)
 ├── scripts/               # Release scripts (publish-gitcode.mjs)
