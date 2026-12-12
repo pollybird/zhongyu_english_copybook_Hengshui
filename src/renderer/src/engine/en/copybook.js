@@ -216,7 +216,7 @@ function drawHeader(ctx, settings) {
  * @param {number} pageIndex 从 0 开始
  * @param {number} totalPages 总页数
  */
-export function renderPage(ctx, rows, settings, pageIndex, totalPages) {
+export function renderPage(ctx, rows, settings, pageIndex, totalPages, uiLang = 'zh') {
   ctx.save()
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, PAGE_W, PAGE_H)
@@ -277,7 +277,9 @@ export function renderPage(ctx, rows, settings, pageIndex, totalPages) {
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText(
-      `第 ${pageIndex + 1} 页 / 共 ${totalPages} 页`,
+      uiLang === 'en'
+        ? `Page ${pageIndex + 1} of ${totalPages}`
+        : `第 ${pageIndex + 1} 页 / 共 ${totalPages} 页`,
       RECT_X + RECT_W / 2,
       RECT_BOTTOM - 20
     )

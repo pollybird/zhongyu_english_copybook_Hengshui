@@ -11,9 +11,10 @@ globalThis.document = {
   })
 }
 
-const { tokenize, buildPages, fontFamilyName } =
+const { tokenize, buildPages, fontFamilyName, renderPage } =
   await import('../src/renderer/src/engine/en/copybook.js')
-const { DEFAULT_SETTINGS } = await import('../src/renderer/src/engine/en/zyecb-format.js')
+const { DEFAULT_SETTINGS, normalizeSettings } =
+  await import('../src/renderer/src/engine/en/zyecb-format.js')
 
 function tokensOf(pages) {
   return pages.flatMap((rows) => rows.flatMap((row) => row.tokens.map((tk) => tk.text)))
@@ -55,4 +56,54 @@ test('字体令牌映射到对应的 CSS 字体族，未知值回落钢笔体', 
   assert.equal(fontFamilyName({ font_family: '衡水中性笔体' }), 'HengshuiGelPen')
   assert.equal(fontFamilyName({ font_family: '其他' }), 'HengshuiFountainPen')
   assert.equal(fontFamilyName({}), 'HengshuiFountainPen')
+})
+
+test('页码文案随界面语言切换', () => {
+  const settings = { ...DEFAULT_SETTINGS, text_content: 'hello world' }
+  const pages = buildPages(settings)
+  const textsOf = (uiLang) => {
+    const texts = []
+    const ctx = {
+      font: '',
+      fillStyle: '',
+      strokeStyle: '',
+      lineWidth: 1,
+      textAlign: '',
+      textBaseline: '',
+      save() {},
+      restore() {},
+      beginPath() {},
+      rect() {},
+      clip() {},
+      moveTo() {},
+      lineTo() {},
+      stroke() {},
+      setLineDash() {},
+      fillRect() {},
+      setTransform() {},
+      measureText: (t) => ({ width: Array.from(t).length * 10 }),
+      fillText: (text) => texts.push(text)
+    }
+    renderPage(ctx, pages[0], settings, 0, pages.length, uiLang)
+    return texts
+  }
+
+  assert.ok(textsOf('en').includes(`Page 1 of ${pages.length}`))
+  assert.ok(textsOf('zh').includes(`第 1 页 / 共 ${pages.length} 页`))
+})
+
+test('数值字段按边界夹取', () => {
+  const s = normalizeSettings({
+    font_size: -5,
+    letter_spacing: 999,
+    position_x: 1e9,
+    position_y: -1e9
+  })
+  assert.equal(s.font_size, 10)
+  assert.equal(s.letter_spacing, 20)
+  assert.equal(s.position_x, 200)
+  assert.equal(s.position_y, -200)
+
+  const big = normalizeSettings({ font_size: 999 })
+  assert.equal(big.font_size, 50)
 })

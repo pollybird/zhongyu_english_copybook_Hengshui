@@ -4,7 +4,7 @@
 
 A desktop application that generates English (Hengshui handwriting) and Chinese copybooks. Enter text, pick a font, grid and generation mode, preview in real time, then print directly or export to PDF.
 
-Current version: **3.0.0** (rewritten from PyQt6 to Electron since 2.0.0, see [UPGRADE.md](UPGRADE.md); English and Chinese copybooks merged into one app since 3.0.0)
+Current version: **3.0.1** (rewritten from PyQt6 to Electron since 2.0.0, see [UPGRADE.md](UPGRADE.md); English and Chinese copybooks merged into one app since 3.0.0)
 
 Copyright (c) 2026 Taizhou Jiangyan Zhongyu Information Technology Co., Ltd. · Website: https://www.tzzhy.cn/
 
@@ -33,6 +33,10 @@ Copyright (c) 2026 Taizhou Jiangyan Zhongyu Information Technology Co., Ltd. · 
 - electron-updater auto-update (GitHub / GitCode dual source)
 - Canvas 2D layout rendering, tesseract.js offline OCR (bundled tessdata_fast language data)
 - electron-builder cross-platform packaging (Windows NSIS, Linux AppImage/deb/rpm, macOS zip/dmg)
+
+### About the package identifiers
+
+The `name` (`zhy-en-copybook-electron`) and `appId` (`cn.tzzhy.englishcopybook`) in `package.json` are legacy identifiers kept so that the user-data directory and the auto-update chain stay stable. The product is displayed as "Zhongyu Copybook Generator"; installation paths, update checks and file associations are unaffected.
 
 ## Font
 

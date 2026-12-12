@@ -121,6 +121,7 @@ function createWindow() {
       preload: resolvePreload(),
       contextIsolation: true,
       nodeIntegration: false,
+      // 主窗 preload 需要暴露文件读写等能力，暂不开启沙箱（后续单独收敛）
       sandbox: false
     }
   })

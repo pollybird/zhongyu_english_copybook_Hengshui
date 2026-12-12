@@ -5,9 +5,10 @@ import {
   calculatePages,
   getGridParams,
   buildPages,
-  layoutPage
+  layoutPage,
+  numToChinese
 } from '../src/renderer/src/engine/cn/copybook.js'
-import { DEFAULT_SETTINGS } from '../src/renderer/src/engine/cn/zyzcb-format.js'
+import { DEFAULT_SETTINGS, normalizeSettings } from '../src/renderer/src/engine/cn/zyzcb-format.js'
 
 const charsOf = (pages) =>
   pages.flatMap((rows) => rows.flatMap((row) => row.cells.map((cell) => cell.char)))
@@ -61,4 +62,33 @@ test('纯字帖模式与描红一致地排满每行', () => {
   assert.equal(rows[0].cells.length, 12)
   assert.equal(rows[1].cells.length, 12)
   assert.equal(rows[2].cells.length, 1)
+})
+
+test('中文页码数字覆盖百位以上，超大页码回落阿拉伯数字', () => {
+  const cases = {
+    1: '一',
+    10: '十',
+    11: '十一',
+    20: '二十',
+    99: '九十九',
+    100: '一百',
+    101: '一百零一',
+    110: '一百一十',
+    999: '九百九十九',
+    1000: '一千',
+    1001: '一千零一',
+    1010: '一千零一十',
+    9999: '九千九百九十九',
+    10000: '10000'
+  }
+  for (const [num, text] of Object.entries(cases)) {
+    assert.equal(numToChinese(Number(num)), text, `numToChinese(${num})`)
+  }
+})
+
+test('中文字号与偏移按边界夹取', () => {
+  const s = normalizeSettings({ font_size: 200, offset_x: -1e6, offset_y: 1e6 })
+  assert.equal(s.font_size, 72)
+  assert.equal(s.offset_x, -200)
+  assert.equal(s.offset_y, 200)
 })

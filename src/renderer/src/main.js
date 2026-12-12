@@ -503,7 +503,8 @@ function renderPreview() {
     activeTab.state[activeTab.lang],
     activeTab.currentPage,
     dpr(),
-    pages
+    pages,
+    lang
   )
   els.pageLabel.textContent = t('ui.pageOf', {
     current: activeTab.currentPage + 1,

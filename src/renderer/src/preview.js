@@ -1,4 +1,4 @@
-import { buildPages, renderPage, ensureFont, pageSize } from './engine/index.js'
+import { buildPages, renderPage, ensureFont, pageSize, renderScale } from './engine/index.js'
 import { createT, getLang } from '../../shared/i18n.js'
 
 /**
@@ -117,11 +117,12 @@ window.api.onPrintData(async (data) => {
       const pageDiv = document.createElement('div')
       pageDiv.className = 'pdf-page'
       const canvas = document.createElement('canvas')
-      canvas.width = width * PRINT_DPR
-      canvas.height = height * PRINT_DPR
+      const scale = renderScale(lang, PRINT_DPR)
+      canvas.width = width * scale
+      canvas.height = height * scale
       const ctx = canvas.getContext('2d')
-      ctx.setTransform(PRINT_DPR, 0, 0, PRINT_DPR, 0, 0)
-      renderPage(lang, ctx, pages[i], settings, i, pages.length)
+      ctx.setTransform(scale, 0, 0, scale, 0, 0)
+      renderPage(lang, ctx, pages[i], settings, i, pages.length, lang)
       pageDiv.appendChild(canvas)
       pagesEl.appendChild(pageDiv)
 

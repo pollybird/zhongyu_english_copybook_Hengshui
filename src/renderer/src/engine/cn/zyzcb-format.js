@@ -45,9 +45,9 @@ export function normalizeSettings(raw = {}) {
   return {
     text: typeof raw.text === 'string' ? raw.text : d.text,
     font_name: typeof raw.font_name === 'string' ? raw.font_name : d.font_name,
-    font_size: numOr(raw.font_size, d.font_size),
-    offset_x: numOr(raw.offset_x, d.offset_x),
-    offset_y: numOr(raw.offset_y, d.offset_y),
+    font_size: numOr(raw.font_size, d.font_size, 8, 72),
+    offset_x: numOr(raw.offset_x, d.offset_x, -200, 200),
+    offset_y: numOr(raw.offset_y, d.offset_y, -200, 200),
     grid_type: GRID_TYPES.includes(raw.grid_type) ? raw.grid_type : d.grid_type,
     mode: MODES.includes(raw.mode) ? raw.mode : d.mode,
     title: typeof raw.title === 'string' ? raw.title : d.title,
@@ -74,6 +74,7 @@ const MODES = ['描红', '抄写', '描红+抄写', '纯字帖']
 const PAGE_FORMATS = ['不显示', '第1页', '第一页', '第1页 共x页', '第一页 共X页']
 const PAGE_POSITIONS = ['底部居中', '底部靠左', '底部靠右']
 
-function numOr(v, fallback) {
-  return typeof v === 'number' && Number.isFinite(v) ? v : fallback
+function numOr(v, fallback, min = -Infinity, max = Infinity) {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return fallback
+  return Math.min(max, Math.max(min, v))
 }

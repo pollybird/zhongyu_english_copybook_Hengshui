@@ -105,7 +105,8 @@ async function startCapture(resolvePreload) {
         backgroundColor: '#000000',
         webPreferences: {
           preload: resolvePreload(),
-          sandbox: false
+          // 选区窗口仅转发鼠标操作，preload 只用 contextBridge / ipcRenderer
+          sandbox: true
         }
       })
       win.setMenu(null)

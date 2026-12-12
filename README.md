@@ -4,7 +4,7 @@
 
 生成中英文（英语衡水体 / 汉字）字帖的桌面应用。输入内容，选择字体、线格与生成模式，即可实时预览，并可直接打印、打印预览或导出为 PDF。
 
-当前版本：**3.0.0**（自 2.0.0 起由 PyQt6 重构为 Electron，见 [UPGRADE.md](UPGRADE.md)；3.0.0 起中英文字帖合为一个程序）
+当前版本：**3.0.1**（自 2.0.0 起由 PyQt6 重构为 Electron，见 [UPGRADE.md](UPGRADE.md)；3.0.0 起中英文字帖合为一个程序）
 
 版权所有 (c) 2026 泰州姜堰钟毓信息技术有限公司 · 官网：https://www.tzzhy.cn/
 
@@ -33,6 +33,10 @@
 - electron-updater 自动更新（GitHub / GitCode 双源）
 - Canvas 2D 排版渲染，tesseract.js 离线 OCR（内置 tessdata_fast 语言数据）
 - electron-builder 跨平台打包（Windows NSIS、Linux AppImage/deb/rpm、macOS zip/dmg）
+
+### 工程标识说明
+
+`package.json` 中的 `name`（`zhy-en-copybook-electron`）与 `appId`（`cn.tzzhy.englishcopybook`）是历史沿用的工程标识，用于保持用户数据目录与自动更新链路稳定；产品对外显示名为「钟毓字帖生成器」，安装目录、更新检查与文件关联均不受影响。
 
 ## 字体说明
 

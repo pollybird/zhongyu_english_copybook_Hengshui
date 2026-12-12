@@ -258,12 +258,28 @@ function drawGrid(ctx, x, y, size, gridType, color = GRID_COLOR) {
   }
 }
 
-/** 数字转中文 */
-function numToChinese(num) {
-  const chineseNums = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十']
-  if (num <= 10) return chineseNums[num]
-  if (num < 20) return `十${chineseNums[num % 10]}`
-  return `${chineseNums[Math.floor(num / 10)]}十${chineseNums[num % 10]}`
+/** 数字转中文：支持 1–9999，超出范围回落阿拉伯数字 */
+export function numToChinese(num) {
+  const digits = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九']
+  const units = ['', '十', '百', '千']
+  if (!Number.isInteger(num) || num < 0 || num > 9999) return String(num)
+  if (num === 0) return digits[0]
+
+  const str = String(num)
+  let out = ''
+  let pendingZero = false
+  for (let i = 0; i < str.length; i++) {
+    const d = Number(str[i])
+    if (d === 0) {
+      pendingZero = out !== ''
+      continue
+    }
+    if (pendingZero) out += digits[0]
+    pendingZero = false
+    out += digits[d] + units[str.length - 1 - i]
+  }
+  // 10–19 习惯读作「十几」而非「一十几」
+  return out.startsWith('一十') ? out.slice(1) : out
 }
 
 /** 获取页码文本 */

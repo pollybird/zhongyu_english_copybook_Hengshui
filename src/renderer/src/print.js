@@ -1,8 +1,10 @@
-import { buildPages, renderPage, ensureFont, pageSize } from './engine/index.js'
-import { createT } from '../../shared/i18n.js'
+import { buildPages, renderPage, ensureFont, pageSize, renderScale } from './engine/index.js'
+import { createT, isZhLocale } from '../../shared/i18n.js'
 
-// 隐藏渲染窗口无可见界面，仅同步文档标题语言
+// 隐藏渲染窗口无可见界面，仅同步文档标题语言；同时记录界面语言用于页码文案
+let uiLang = 'zh'
 window.api.getLocale().then((locale) => {
+  uiLang = isZhLocale(locale) ? 'zh' : 'en'
   document.title = createT(locale)('print.title')
 })
 
@@ -30,11 +32,12 @@ window.api.onPrintData(async (data) => {
       const pageDiv = document.createElement('div')
       pageDiv.className = 'pdf-page'
       const canvas = document.createElement('canvas')
-      canvas.width = width * PRINT_DPR
-      canvas.height = height * PRINT_DPR
+      const scale = renderScale(lang, PRINT_DPR)
+      canvas.width = width * scale
+      canvas.height = height * scale
       const ctx = canvas.getContext('2d')
-      ctx.setTransform(PRINT_DPR, 0, 0, PRINT_DPR, 0, 0)
-      renderPage(lang, ctx, pages[i], settings, i, pages.length)
+      ctx.setTransform(scale, 0, 0, scale, 0, 0)
+      renderPage(lang, ctx, pages[i], settings, i, pages.length, uiLang)
       pageDiv.appendChild(canvas)
       container.appendChild(pageDiv)
     }

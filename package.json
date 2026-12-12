@@ -1,6 +1,6 @@
 {
   "name": "zhy-en-copybook-electron",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "钟毓字帖生成器（中英文字帖）",
   "main": "out/main/index.js",
   "author": "泰州姜堰钟毓信息技术有限公司",
@@ -9,7 +9,7 @@
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "start": "electron-vite preview",
-    "test": "node --experimental-default-type=module --test tests/zyecb-format.test.js tests/engine.test.js tests/project-format.test.js tests/cn-engine.test.js tests/update-feed.test.js",
+    "test": "node --experimental-default-type=module --test tests/zyecb-format.test.js tests/engine.test.js tests/project-format.test.js tests/cn-engine.test.js tests/legacy-pickle.test.js tests/update-feed.test.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

@@ -117,6 +117,14 @@ class Reader {
     this.i += 4
     return v
   }
+  u32() {
+    return this.i32() >>> 0
+  }
+  f64be() {
+    const view = new DataView(this.buf.buffer, this.buf.byteOffset + this.i, 8)
+    this.i += 8
+    return view.getFloat64(0, false)
+  }
 }
 
 function utf8(bytes) {
@@ -153,6 +161,25 @@ function decodeRawUnicodeEscape(bytes) {
   return s
 }
 
+/** 解析协议 0 的整数文本行（可能带尾缀 L，超大整数保真为字符串） */
+function parseIntLine(text) {
+  const s = text.trim().replace(/L$/, '')
+  if (!/^-?\d+$/.test(s)) return 0
+  const v = BigInt(s)
+  const max = 9007199254740991n
+  return v >= -max && v <= max ? Number(v) : v.toString()
+}
+
+/** 读取 n 字节小端补码整数（Python LONG1 / LONG4 的载荷） */
+function readLittleEndianInt(r, n) {
+  const bytes = r.take(n)
+  let v = 0n
+  for (let i = n - 1; i >= 0; i--) v = (v << 8n) | BigInt(bytes[i])
+  if (n > 0 && bytes[n - 1] & 0x80) v -= 1n << BigInt(8 * n)
+  const max = 9007199254740991n
+  return v >= -max && v <= max ? Number(v) : v.toString()
+}
+
 /** 解析 pickle（协议 0~4 常见操作码子集） */
 export function parsePickle(bytes) {
   const r = new Reader(bytes)
@@ -165,6 +192,11 @@ export function parsePickle(bytes) {
     const items = stack.splice(idx + 1)
     stack.pop() // 移除 MARK
     return items
+  }
+
+  const memoGet = (idx) => {
+    if (!(idx in memo)) throw new Error(`pickle 解析错误：memo 索引 ${idx} 不存在`)
+    return memo[idx]
   }
 
   while (r.i < bytes.length) {
@@ -220,7 +252,10 @@ export function parsePickle(bytes) {
         stack.push(decodeRawUnicodeEscape(r.line()))
         break
       case 0x49: // I INT
-        stack.push(parseInt(utf8(r.line()), 10) || 0)
+        stack.push(parseIntLine(utf8(r.line())))
+        break
+      case 0x4c: // L LONG（协议 0 文本形式，带尾缀 L）
+        stack.push(parseIntLine(utf8(r.line())))
         break
       case 0x46: // F FLOAT
         stack.push(parseFloat(utf8(r.line())))
@@ -236,10 +271,35 @@ export function parsePickle(bytes) {
         break
       case 0x67: {
         // g GET
-        const v = memo[parseInt(utf8(r.line()), 10)]
-        stack.push(v)
+        stack.push(memoGet(parseInt(utf8(r.line()), 10)))
         break
       }
+      case 0x68: // h BINGET
+        stack.push(memoGet(r.u8()))
+        break
+      case 0x6a: // j LONG_BINGET
+        stack.push(memoGet(r.u32()))
+        break
+      case 0x72: // r LONG_BINPUT
+        memo[r.u32()] = stack[stack.length - 1]
+        break
+      case 0x29: // ) EMPTY_TUPLE
+        stack.push([])
+        break
+      case 0x74: // t TUPLE
+        stack.push(popToMark())
+        break
+      case 0x85: // \x85 TUPLE1
+      case 0x86: // \x86 TUPLE2
+      case 0x87: {
+        // \x87 TUPLE3
+        const n = op - 0x84
+        stack.push(stack.splice(stack.length - n, n))
+        break
+      }
+      case 0x47: // G BINFLOAT（大端 IEEE754 双精度）
+        stack.push(r.f64be())
+        break
       case 0x80: // PROTO
         r.u8()
         break
@@ -267,13 +327,12 @@ export function parsePickle(bytes) {
       case 0x4a: // J BININT4
         stack.push(r.i32())
         break
-      case 0x8a: {
-        // LONG1
-        let v = r.u8()
-        if (v & 0x80) v -= 0x100
-        stack.push(v)
+      case 0x8a: // \x8a LONG1：1 字节长度 + 小端补码
+        stack.push(readLittleEndianInt(r, r.u8()))
         break
-      }
+      case 0x8b: // \x8b LONG4：4 字节长度 + 小端补码
+        stack.push(readLittleEndianInt(r, r.u32()))
+        break
       case 0x88: // NEWTRUE
         stack.push(true)
         break

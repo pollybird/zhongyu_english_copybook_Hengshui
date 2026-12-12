@@ -95,7 +95,8 @@ async function createRenderWindow(data, t) {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false
+      // 打印渲染窗口的 preload 仅用 contextBridge / ipcRenderer，可安全开启沙箱
+      sandbox: true
     }
   })
   const rendered = waitForRender(win, t)
@@ -236,7 +237,8 @@ export function registerIpc(getMainWindow, resolveIcon, t) {
         preload: join(__dirname, '../preload/index.js'),
         contextIsolation: true,
         nodeIntegration: false,
-        sandbox: false
+        // 预览窗口只读渲染，preload 仅用 contextBridge / ipcRenderer
+        sandbox: true
       }
     })
     previewWin.on('closed', () => {

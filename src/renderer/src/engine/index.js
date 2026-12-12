@@ -23,25 +23,39 @@ export function pageSize(lang) {
   return { width: engine.PAGE_W, height: engine.PAGE_H }
 }
 
+/** 渲染像素倍率：中文画布基准为 595x842，取 2.67 倍后约 192DPI，与英文保持一致 */
+export function renderScale(lang, base = 1) {
+  return lang === 'cn' ? Math.max(base, 2.67) : base
+}
+
 export function buildPages(lang, settings) {
   return engineFor(lang).buildPages(settings)
 }
 
-export function renderPage(lang, ctx, rows, settings, pageIndex, totalPages) {
-  engineFor(lang).renderPage(ctx, rows, settings, pageIndex, totalPages)
+export function renderPage(lang, ctx, rows, settings, pageIndex, totalPages, uiLang = 'zh') {
+  engineFor(lang).renderPage(ctx, rows, settings, pageIndex, totalPages, uiLang)
 }
 
 /** 排版 + 渲染某一页到 canvas（传入 pages 可复用已排版结果） */
-export function drawPageToCanvas(lang, canvas, settings, pageIndex, dpr = 1, pages = null) {
+export function drawPageToCanvas(
+  lang,
+  canvas,
+  settings,
+  pageIndex,
+  dpr = 1,
+  pages = null,
+  uiLang = 'zh'
+) {
   const engine = engineFor(lang)
   const allPages = pages || engine.buildPages(settings)
   const total = allPages.length
   const safeIndex = Math.min(Math.max(0, pageIndex), total - 1)
-  canvas.width = engine.PAGE_W * dpr
-  canvas.height = engine.PAGE_H * dpr
+  const scale = renderScale(lang, dpr)
+  canvas.width = engine.PAGE_W * scale
+  canvas.height = engine.PAGE_H * scale
   const ctx = canvas.getContext('2d')
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-  engine.renderPage(ctx, allPages[safeIndex], settings, safeIndex, total)
+  ctx.setTransform(scale, 0, 0, scale, 0, 0)
+  engine.renderPage(ctx, allPages[safeIndex], settings, safeIndex, total, uiLang)
   return { totalPages: total, pageIndex: safeIndex }
 }
 

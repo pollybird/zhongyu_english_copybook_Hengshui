@@ -53,10 +53,10 @@ export function normalizeSettings(raw = {}) {
     : [...d.custom_headers]
   return {
     text_content: typeof raw.text_content === 'string' ? raw.text_content : d.text_content,
-    font_size: numOr(raw.font_size, d.font_size),
-    letter_spacing: numOr(raw.letter_spacing, d.letter_spacing),
-    position_x: numOr(raw.position_x, d.position_x),
-    position_y: numOr(raw.position_y, d.position_y),
+    font_size: numOr(raw.font_size, d.font_size, 10, 50),
+    letter_spacing: numOr(raw.letter_spacing, d.letter_spacing, -10, 20),
+    position_x: numOr(raw.position_x, d.position_x, -200, 200),
+    position_y: numOr(raw.position_y, d.position_y, -200, 200),
     line_type: raw.line_type === '单横线' ? '单横线' : d.line_type,
     generate_mode: ['描红', '抄写', '描红+抄写', '字帖'].includes(raw.generate_mode)
       ? raw.generate_mode
@@ -84,6 +84,7 @@ function colorOr(v, fallback) {
   return hex.length === 4 ? `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}` : hex
 }
 
-function numOr(v, fallback) {
-  return typeof v === 'number' && Number.isFinite(v) ? v : fallback
+function numOr(v, fallback, min = -Infinity, max = Infinity) {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return fallback
+  return Math.min(max, Math.max(min, v))
 }

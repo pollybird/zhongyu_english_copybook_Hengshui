@@ -1,6 +1,8 @@
 node_modules/
 out/
 dist/
+tmp/
 Singleton*
 *.log
 .DS_Store
+.trae-html-share-packages/
